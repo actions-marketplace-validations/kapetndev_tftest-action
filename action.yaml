@@ -1,0 +1,36 @@
+---
+name: tftest action
+description: Runs tftest and outputs any failures
+author: me@tomasbasham.dev
+branding:
+  color: purple
+  icon: git-pull-request
+inputs:
+  additional_args:
+    description: |
+      Space separated args specified here will be added during tftest execution.
+      (eg. --verbose)
+    required: false
+  format:
+    description: the format of the output
+    required: false
+  version:
+    default: latest
+    description: The version of tftest to use, defaults to latest
+    required: false
+  working_directory:
+    default: .
+    description: |
+      Directory to run the action on, from the repo root. Default is . (root of
+      the repository)
+    required: false
+outputs:
+  tftest-return-code:
+    description: tftest command return code
+runs:
+  using: docker
+  image: docker://ghcr.io/kapetndev/tftest:${{ inputs.version }}
+  args:
+  - ${{ inputs.format && format('--format={0}', inputs.format) || '' }}
+  - ${{ inputs.additional_args }}
+  - ${{ inputs.working_directory }}
